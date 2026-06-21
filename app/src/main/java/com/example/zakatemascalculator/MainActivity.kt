@@ -30,43 +30,43 @@ class MainActivity : AppCompatActivity() {
         val tvTotalZakat = findViewById<TextView>(R.id.tvTotalZakat)
 
         btnCalculate.setOnClickListener {
-            // Semak input kosong (Error Handling)
+            // Check empty inputs (Error Handling)
             val weightStr = etWeight.text.toString()
             val priceStr = etPrice.text.toString()
 
             if (weightStr.isEmpty() || priceStr.isEmpty()) {
-                Toast.makeText(this, "Sila isi semua ruangan input!", Toast.LENGTH_SHORT).show()
-                if (weightStr.isEmpty()) etWeight.error = "Berat diperlukan"
-                if (priceStr.isEmpty()) etPrice.error = "Harga diperlukan"
+                Toast.makeText(this, "Please fill in all input fields!", Toast.LENGTH_SHORT).show()
+                if (weightStr.isEmpty()) etWeight.error = "Weight is required"
+                if (priceStr.isEmpty()) etPrice.error = "Price is required"
                 return@setOnClickListener
             }
 
-            // Tukar input kepada jenis data Double secara selamat
+            // Convert input to Double safely
             val weight = weightStr.toDoubleOrNull()
             val price = priceStr.toDoubleOrNull()
 
             if (weight == null || price == null) {
-                Toast.makeText(this, "Sila masukkan nilai nombor yang sah!", Toast.LENGTH_SHORT).show()
-                if (weight == null) etWeight.error = "Format berat tidak sah"
-                if (price == null) etPrice.error = "Format harga tidak sah"
+                Toast.makeText(this, "Please enter valid numeric values!", Toast.LENGTH_SHORT).show()
+                if (weight == null) etWeight.error = "Invalid weight format"
+                if (price == null) etPrice.error = "Invalid price format"
                 return@setOnClickListener
             }
 
             if (weight <= 0.0 || price <= 0.0) {
-                Toast.makeText(this, "Nilai mestilah lebih besar dari 0!", Toast.LENGTH_SHORT).show()
-                if (weight <= 0.0) etWeight.error = "Berat mestilah melebihi 0"
-                if (price <= 0.0) etPrice.error = "Harga mestilah melebihi 0"
+                Toast.makeText(this, "Values must be greater than 0!", Toast.LENGTH_SHORT).show()
+                if (weight <= 0.0) etWeight.error = "Weight must be greater than 0"
+                if (price <= 0.0) etPrice.error = "Price must be greater than 0"
                 return@setOnClickListener
             }
 
-            // Logik Pengiraan Zakat
+            // Zakat Calculation Logic
             val totalValue = weight * price
             val zakatPayableValue: Double
             val totalZakat: Double
 
             if (rbKeep.isChecked) {
-                // Emas Disimpan: Nisab = 85.0g
-                // Pengiraan mengikut dokumen tugasan: (weight - 85) * price jika weight > 85
+                // Gold Keeping: Nisab = 85.0g
+                // Calculation: (weight - 85) * price if weight > 85
                 if (weight > 85.0) {
                     val weightMinusX = weight - 85.0
                     zakatPayableValue = weightMinusX * price
@@ -76,8 +76,8 @@ class MainActivity : AppCompatActivity() {
                     totalZakat = 0.0
                 }
             } else {
-                // Emas Dipakai: Uruf = 200.0g
-                // Pengiraan mengikut dokumen tugasan: (weight - 200) * price jika weight > 200
+                // Gold Wearing: Uruf = 200.0g
+                // Calculation: (weight - 200) * price if weight > 200
                 if (weight > 200.0) {
                     val weightMinusX = weight - 200.0
                     zakatPayableValue = weightMinusX * price
@@ -88,28 +88,27 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            // Paparkan Output kepada pengguna
-            tvTotalValue.text = String.format(Locale.getDefault(), "Jumlah Nilai Emas: RM %.2f", totalValue)
-            tvZakatPayable.text = String.format(Locale.getDefault(), "Nilai Emas Wajib Zakat: RM %.2f", zakatPayableValue)
-            tvTotalZakat.text = String.format(Locale.getDefault(), "Jumlah Zakat Wajib Dibayar: RM %.2f", totalZakat)
+            // Display output to user
+            tvTotalValue.text = String.format(Locale.getDefault(), "Total Gold Value: RM %.2f", totalValue)
+            tvZakatPayable.text = String.format(Locale.getDefault(), "Zakat Payable Value: RM %.2f", zakatPayableValue)
+            tvTotalZakat.text = String.format(Locale.getDefault(), "Total Zakat: RM %.2f", totalZakat)
         }
     }
-    // Fungsi untuk memaparkan menu di bahagian atas skrin
+    // Function to display the menu at the top of the screen
     override fun onCreateOptionsMenu(menu: android.view.Menu?): Boolean {
         menuInflater.inflate(R.menu.main_menu, menu)
         return true
     }
 
-    // Fungsi tindakan apabila butang Share atau About ditekan
+    // Action when Share or About button is clicked
     override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
         return when (item.itemId) {
             R.id.action_share -> {
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    // Tukar link di bawah ini dengan link GitHub anda yang betul
-                    putExtra(Intent.EXTRA_TEXT, "Jom guna Aplikasi Kalkulator Zakat Emas ini di: https://github.com/Pamie09/ZakatEmasCalculator")
+                    putExtra(Intent.EXTRA_TEXT, "Calculate your Gold Zakat using this app at: https://github.com/Pamie09/ZakatEmasCalculator")
                 }
-                startActivity(Intent.createChooser(shareIntent, "Kongsi melalui"))
+                startActivity(Intent.createChooser(shareIntent, "Share via"))
                 true
             }
             R.id.action_about -> {
