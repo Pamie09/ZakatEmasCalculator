@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="my_gold_primary">#D4AF37</color>
+    <color name="my_gold_dark">#AA7C11</color>
+    <color name="my_custom_white">#FFFFFF</color>
+    <color name="my_custom_black">#000000</color>
+</resources>
