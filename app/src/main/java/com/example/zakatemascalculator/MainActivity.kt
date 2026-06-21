@@ -52,6 +52,13 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            if (weight <= 0.0 || price <= 0.0) {
+                Toast.makeText(this, "Nilai mestilah lebih besar dari 0!", Toast.LENGTH_SHORT).show()
+                if (weight <= 0.0) etWeight.error = "Berat mestilah melebihi 0"
+                if (price <= 0.0) etPrice.error = "Harga mestilah melebihi 0"
+                return@setOnClickListener
+            }
+
             // Logik Pengiraan Zakat
             val totalValue = weight * price
             val zakatPayableValue: Double
@@ -59,17 +66,18 @@ class MainActivity : AppCompatActivity() {
 
             if (rbKeep.isChecked) {
                 // Emas Disimpan: Nisab = 85.0g
-                // Jika berat >= 85g, zakat dikenakan atas KESELURUHAN nilai emas (tiada tolak 85g)
-                if (weight >= 85.0) {
-                    zakatPayableValue = totalValue
-                    totalZakat = totalValue * 0.025
+                // Pengiraan mengikut dokumen tugasan: (weight - 85) * price jika weight > 85
+                if (weight > 85.0) {
+                    val weightMinusX = weight - 85.0
+                    zakatPayableValue = weightMinusX * price
+                    totalZakat = zakatPayableValue * 0.025
                 } else {
                     zakatPayableValue = 0.0
                     totalZakat = 0.0
                 }
             } else {
-                // Emas Dipakai: Uruf = 200.0g (nilai standard/default)
-                // Jika berat > 200g, zakat dikenakan ke atas berat yang MELEBIHI uruf sahaja
+                // Emas Dipakai: Uruf = 200.0g
+                // Pengiraan mengikut dokumen tugasan: (weight - 200) * price jika weight > 200
                 if (weight > 200.0) {
                     val weightMinusX = weight - 200.0
                     zakatPayableValue = weightMinusX * price
